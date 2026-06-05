@@ -9,6 +9,7 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Types\Type;
+use Nettrine\DBAL\Exceptions\LogicalException;
 
 /**
  * @see https://github.com/doctrine/DoctrineBundle
@@ -17,7 +18,7 @@ use Doctrine\DBAL\Types\Type;
 class ConnectionFactory
 {
 
-	/** @var array<string, class-string<Type>> */
+	/** @var array<string, class-string<Type>|Type> */
 	private array $typesConfig = [];
 
 	/** @var array<string, string> */
@@ -26,7 +27,7 @@ class ConnectionFactory
 	private bool $initialized = false;
 
 	/**
-	 * @param array<string, class-string<Type>> $typesConfig
+	 * @param array<string, class-string<Type>|Type> $typesConfig
 	 * @param array<string, string> $typesMapping
 	 */
 	public function __construct(array $typesConfig = [], array $typesMapping = [])
@@ -64,6 +65,19 @@ class ConnectionFactory
 		}
 
 		return $connection;
+	}
+
+	/**
+	 * @param class-string<Type>|Type $type
+	 */
+	public function addType(string $name, string|Type $type): void
+	{
+		if ($this->initialized) {
+			throw new LogicalException('Types already initialized');
+		}
+
+		$this->typesConfig[$name] = $type;
+		$this->typesMapping[$name] = $name;
 	}
 
 	private function getDatabasePlatform(Connection $connection): AbstractPlatform

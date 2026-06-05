@@ -5,6 +5,7 @@ namespace Nettrine\DBAL\DI\Pass;
 use Nette\DI\Definitions\ServiceDefinition;
 use Nettrine\DBAL\ConnectionFactory;
 use Nettrine\DBAL\ConnectionProvider;
+use Nettrine\DBAL\DI\DbalExtension;
 use Nettrine\DBAL\DI\Helpers\BuilderMan;
 
 class DoctrinePass extends AbstractPass
@@ -30,6 +31,13 @@ class DoctrinePass extends AbstractPass
 	public function beforePassCompile(): void
 	{
 		$builder = $this->extension->getContainerBuilder();
+
+		$connectionFactoryDef = $builder->getDefinition($this->prefix('connectionFactory'));
+		assert($connectionFactoryDef instanceof ServiceDefinition);
+
+		foreach (BuilderMan::of($this)->getServiceDefinitionsByTag(DbalExtension::TYPE_TAG) as $name => $type) {
+			$connectionFactoryDef->addSetup('addType', [$name, $type]);
+		}
 
 		$connectionProviderDef = $builder->getDefinition($this->prefix('connectionProvider'));
 		assert($connectionProviderDef instanceof ServiceDefinition);

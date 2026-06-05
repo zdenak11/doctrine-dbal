@@ -70,6 +70,7 @@ class DbalExtension extends CompilerExtension
 	public const MIDDLEWARE_TAG = 'nettrine.dbal.middleware';
 	public const MIDDLEWARE_INTERNAL_TAG = 'nettrine.dbal.middleware.internal';
 	public const CONNECTION_TAG = 'nettrine.dbal.connection';
+	public const TYPE_TAG = 'nettrine.dbal.type';
 	public const DSN_MAPPING = [
 		'mysql' => 'mysqli',
 		'mariadb' => 'mysqli',

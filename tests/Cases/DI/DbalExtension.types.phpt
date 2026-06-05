@@ -12,6 +12,9 @@ use Doctrine\DBAL\Types\Type;
 use Nette\DI\Compiler;
 use Nettrine\DBAL\DI\DbalExtension;
 use Tester\Assert;
+use Tests\Mocks\DummyService;
+use Tests\Mocks\Type\DummyType;
+use Tests\Mocks\Type\TestType;
 
 require_once __DIR__ . '/../../bootstrap.php';
 
@@ -25,12 +28,21 @@ Toolkit::test(function (): void {
 					types:
 						foo: Doctrine\DBAL\Types\StringType
 						bar: Doctrine\DBAL\Types\IntegerType
+						dummy: @dummyType
 					connections:
 						default:
 							driver: pdo_sqlite
 							password: test
 							user: test
 							path: ":memory:"
+
+				services:
+					testType:
+						create: \Tests\Mocks\Type\TestType
+						tags:
+							nettrine.dbal.type: test
+					- \Tests\Mocks\DummyService
+					dummyType: \Tests\Mocks\Type\DummyType('paramValue')
 			NEON
 			));
 		})->build();
@@ -41,4 +53,12 @@ Toolkit::test(function (): void {
 	Assert::type(Connection::class, $connection);
 	Assert::type(StringType::class, Type::getType('foo'));
 	Assert::type(IntegerType::class, Type::getType('bar'));
+
+	$testType = Type::getType('test');
+	Assert::type(TestType::class, $testType);
+	Assert::type(DummyService::class, $testType->service);
+
+	$dummyType = Type::getType('dummy');
+	Assert::type(DummyType::class, $dummyType);
+	Assert::same('paramValue', $dummyType->parameter);
 });
